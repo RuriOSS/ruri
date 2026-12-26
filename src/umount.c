@@ -180,7 +180,7 @@ void ruri_umount_container(const char *_Nonnull container_dir)
 				usleep(20000);
 			}
 			// Remove the empty file we created for mounting files into container.
-			remove(to_umountpoint);
+			unlink(to_umountpoint);
 			// Make ASAN happy.
 			free(container->extra_mountpoint[i]);
 			free(container->extra_mountpoint[i - 1]);
@@ -201,7 +201,7 @@ void ruri_umount_container(const char *_Nonnull container_dir)
 			}
 			// Remove the empty file we created for mounting files into container.
 			// Not rmdir(), so directory will not be removed.
-			remove(to_umountpoint);
+			unlink(to_umountpoint);
 			// Make ASAN happy.
 			free(container->extra_ro_mountpoint[i]);
 			free(container->extra_ro_mountpoint[i - 1]);

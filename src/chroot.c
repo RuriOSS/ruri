@@ -175,7 +175,6 @@ static void generate_machine_id(int container_id)
 	new_machine_id[7] = '0';
 	// Write machine-id to /etc/machine-id
 	remove("/etc/machine-id");
-	unlink("/etc/machine-id");
 	int machine_id_fd = open("/etc/machine-id", O_WRONLY | O_CREAT | O_CLOEXEC, S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH);
 	if (machine_id_fd >= 0) {
 		write(machine_id_fd, new_machine_id, 32);
@@ -229,7 +228,6 @@ static void setup_systemd_runtime(struct RURI_CONTAINER *_Nonnull container)
 	mkdir("/run/systemd", S_IRUSR | S_IWUSR | S_IXUSR | S_IRGRP | S_IWGRP | S_IXGRP | S_IROTH | S_IWOTH | S_IXOTH);
 	mkdir("/run/systemd/system", S_IRUSR | S_IWUSR | S_IXUSR | S_IRGRP | S_IWGRP | S_IXGRP | S_IROTH | S_IWOTH | S_IXOTH);
 	remove("/run/systemd/container");
-	unlink("/run/systemd/container");
 	int systemd_container_config_fd = open("/run/systemd/container", O_RDWR | O_CREAT | O_CLOEXEC, S_IRUSR | S_IWUSR);
 	if (systemd_container_config_fd >= 0) {
 		write(systemd_container_config_fd, "ruri", strlen("ruri"));
@@ -420,7 +418,6 @@ static void init_container(struct RURI_CONTAINER *_Nonnull container)
 			symlink("/dev/null", "/dev/console");
 		}
 		remove("/dev/tty0");
-		unlink("/dev/tty0");
 		symlink("/dev/null", "/dev/tty0");
 		if (ruri_has_dev(tty)) {
 			res = mknod("/dev/tty", S_IFCHR, makedev(5, 0));
@@ -931,9 +928,7 @@ static void copy_qemu_binary(struct RURI_CONTAINER *container)
 			free(qemu_path);
 			ruri_error("{red}Error: container directory path is too long QwQ\n");
 		}
-		unlink(target);
 		remove(target);
-		rmdir(target);
 		int sourcefd = open(qemu_path, O_RDONLY | O_CLOEXEC);
 		if (sourcefd < 0) {
 			ruri_error("{red}Error: failed to open qemu binary QwQ\n");
@@ -1279,9 +1274,7 @@ void ruri_run_chroot_container(struct RURI_CONTAINER *_Nonnull container)
 		}
 	}
 	// remove /.ruri_umounted
-	unlink("/.ruri_umounted");
 	remove("/.ruri_umounted");
-	rmdir("/.ruri_umounted");
 	// Mount/create system runtime dir/files.
 	if (!ruri_flag(just_chroot)) {
 		init_container(container);
@@ -1291,7 +1284,6 @@ void ruri_run_chroot_container(struct RURI_CONTAINER *_Nonnull container)
 	// Fix /etc/mtab.
 	if (!ruri_flag(just_chroot)) {
 		remove("/etc/mtab");
-		unlink("/etc/mtab");
 		symlink("/proc/mounts", "/etc/mtab");
 	}
 	// Setup binfmt_misc.
@@ -1479,13 +1471,10 @@ void ruri_run_rootless_chroot_container(struct RURI_CONTAINER *_Nonnull containe
 		}
 	}
 	// remove /.ruri_umounted
-	unlink("/.ruri_umounted");
 	remove("/.ruri_umounted");
-	rmdir("/.ruri_umounted");
 	// Fix /etc/mtab.
 	if (!ruri_flag(just_chroot)) {
 		remove("/etc/mtab");
-		unlink("/etc/mtab");
 		symlink("/proc/mounts", "/etc/mtab");
 	}
 	// Hide pid.

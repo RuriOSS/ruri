@@ -204,8 +204,6 @@ static void check_container(const struct RURI_CONTAINER *_Nonnull container)
 		ruri_warning("{red}Error: .ruri_umounted and .rurienv both exists, this can only happen when ruri has a bug or container is hacked QwQ\n");
 	}
 	remove("./.ruri_umounted");
-	unlink("./.ruri_umounted");
-	rmdir("./.ruri_umounted");
 	// chdir() back.
 	if (chdir(cwd) != 0) {
 		ruri_error("{red}Error: chdir() failed QwQ\n");
@@ -1536,7 +1534,6 @@ static void parse_args(int argc, char **_Nonnull argv, struct RURI_CONTAINER *_N
 			cprintf("%s", config);
 			exit(EXIT_SUCCESS);
 		}
-		unlink(output_path);
 		remove(output_path);
 		ruri_mkdirs(output_path, 0755);
 		rmdir(output_path);

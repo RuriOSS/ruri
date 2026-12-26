@@ -932,7 +932,6 @@ void ruri_correct_config(const char *_Nonnull path)
 		container.enable_seccomp_whitelist = k2v_get_key(bool, "enable_seccomp_whitelist", buf);
 	}
 	free(buf);
-	unlink(path);
 	remove(path);
 	int fd = open(path, O_CREAT | O_CLOEXEC | O_RDWR, S_IRUSR | S_IRGRP | S_IROTH | S_IWGRP | S_IWUSR | S_IWOTH);
 	if (fd < 0) {

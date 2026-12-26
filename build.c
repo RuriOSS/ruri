@@ -284,8 +284,6 @@ void free_args(char **arg)
 void remove_test_dot_c(void)
 {
 	remove("test.c");
-	unlink("test.c");
-	rmdir("test.c");
 }
 void create_test_dot_c(void)
 {
@@ -556,8 +554,6 @@ void compile(char *file)
 	copy_file(file, saved_source_file);
 	// Compile
 	remove(output_file);
-	unlink(output_file);
-	rmdir(output_file);
 	add_args(&args, file);
 	struct cth_result *exec_result = cth_exec(args, NULL, true, true);
 	if (!exec_result) {

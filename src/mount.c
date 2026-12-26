@@ -622,7 +622,7 @@ static int mk_mountpoint_dir(const char *_Nonnull target)
 	 */
 	// remove the target if it exists as a file.
 	// I know this can hardly be happen, just to avoid some unexpected errors.
-	remove(target);
+	unlink(target);
 	// Check if mountpoint exists.
 	char *test = realpath(target, NULL);
 	if (test == NULL) {
