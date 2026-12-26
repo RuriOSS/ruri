@@ -542,7 +542,10 @@ void ruri_run_rootless_container(struct RURI_CONTAINER *_Nonnull container)
 		}
 		container->ns_pid = pid;
 		if (!ruri_flag(no_rurienv) && !container_initlized && !ruri_flag(just_chroot)) {
-			ruri_store_info(container);
+			// We do not store info if rootfs_source is set, as it will be done in mount_rootfs().
+			if (!container->rootfs_source) {
+				ruri_store_info(container);
+			}
 		} else {
 			if (!ruri_flag(disable_warnings) && !container_initlized) {
 				ruri_warn_on_error(1, 0, !ruri_flag(disable_warnings), "\n{base}NS PID:{green} %d\n", container->ns_pid);

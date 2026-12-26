@@ -126,7 +126,12 @@ static pid_t init_unshare_container(struct RURI_CONTAINER *_Nonnull container)
 					ruri_error("{red}Error: failed to open outside_rurienv fd QwQ\n");
 				}
 			}
-			ruri_store_info(container);
+			// If rootfs_source is set, we need to store container info after mounting it,
+			// so we don't store container info here.
+			if (!container->rootfs_source) {
+				// Store container info before pivot_root(2), as the whole filesystem will be changed after pivot_root(2).
+				ruri_store_info(container);
+			}
 		} else if (!ruri_flag(disable_warnings)) {
 			ruri_warning("{base}NS PID:{green} %d\n", unshare_pid);
 		}

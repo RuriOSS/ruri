@@ -858,7 +858,9 @@ static void mount_rootfs(struct RURI_CONTAINER *_Nonnull container)
 		}
 		container->ns_pid = container->pid_out;
 		// We need to store container info after mounting rootfs, as the mount point will cover the container_dir.
-		ruri_store_info(container);
+		if (!ruri_flag(just_chroot) && !ruri_flag(no_rurienv)) {
+			ruri_store_info(container);
+		}
 	}
 }
 static void mount_mountpoints(const struct RURI_CONTAINER *_Nonnull container)
@@ -1202,7 +1204,10 @@ void ruri_run_chroot_container(struct RURI_CONTAINER *_Nonnull container)
 			copy_qemu_binary(container);
 			// Store container info.
 			if (!container->enable_unshare && !ruri_flag(just_chroot) && !ruri_flag(no_rurienv)) {
-				ruri_store_info(container);
+				// If rootfs_source is set, we already did this after mount_rootfs().
+				if (!container->rootfs_source) {
+					ruri_store_info(container);
+				}
 			}
 			// If `-S` option is set, bind-mount /dev/, /sys/ and /proc/ from host.
 			if (ruri_flag(use_host_runtime) && !ruri_flag(just_chroot)) {
