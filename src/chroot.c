@@ -1431,8 +1431,6 @@ void ruri_run_rootless_chroot_container(struct RURI_CONTAINER *_Nonnull containe
 		sigaddset(&sigs, SIGTTOU);
 		sigprocmask(SIG_BLOCK, &sigs, 0);
 	}
-	// Mount mountpoints.
-	mount_rootfs(container);
 	mount_mountpoints(container);
 	// Copy qemu binary into container.
 	copy_qemu_binary(container);
