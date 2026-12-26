@@ -271,7 +271,10 @@ static void init_container(struct RURI_CONTAINER *_Nonnull container)
 		proc_mounted = true;
 	}
 	if (!proc_mounted) {
-		container->first_init = true;
+		if (!container->enable_unshare) {
+			// Do dot set first_init for unshare container, as it's already set in ruri_run_unshare_container().
+			container->first_init = true;
+		}
 		ruri_log("{blue}Container is not initialized, initializing...\n");
 		int res = 0;
 		// Mount proc,sys and dev.
@@ -503,7 +506,10 @@ static void init_container(struct RURI_CONTAINER *_Nonnull container)
 			ruri_warn_on_error((res1 == 0 || res2 == 0), true, !ruri_flag(disable_warnings), "{yellow}Warning: Failed to mask %s as read-only.\n", container->masked_path[i]);
 		}
 	} else {
-		container->first_init = false;
+		if (!container->enable_unshare) {
+			// Do dot set first_init for unshare container, as it's already set in ruri_run_unshare_container().
+			container->first_init = false;
+		}
 		ruri_log("{blue}Container is already initialized, skipping initialization.\n");
 	}
 }
@@ -851,6 +857,7 @@ static void mount_rootfs(struct RURI_CONTAINER *_Nonnull container)
 			}
 		}
 		container->ns_pid = container->pid_out;
+		// We need to store container info after mounting rootfs, as the mount point will cover the container_dir.
 		ruri_store_info(container);
 	}
 }
@@ -961,7 +968,7 @@ static int try_pivot_root(const struct RURI_CONTAINER *_Nonnull container)
 	 * without even mount ns, you should not enable unshare for container.
 	 */
 	ruri_log("{base}ns pid: %d\n", container->ns_pid);
-	if (container->ns_pid > 0) {
+	if (container->ns_pid > 0 && !container->first_init) {
 		ruri_log("{base}Using setns(2) to change root directory.\n");
 		chdir("/");
 		return 0;
