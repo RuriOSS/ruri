@@ -300,6 +300,9 @@ static void ruri_setup_seccomp_whitelist(const struct RURI_CONTAINER *_Nonnull c
 				ruri_error("Invalid banned uid: %s\n", token);
 			}
 			banned_uid_count++;
+			if (banned_uid_count >= 128) {
+				ruri_error("Too many banned uids, max is 128\n");
+			}
 			token = strtok(NULL, ",");
 		}
 		// sort banned_uid array.
@@ -1054,7 +1057,7 @@ static void ruri_setup_seccomp_blacklist(const struct RURI_CONTAINER *_Nonnull c
 			unsigned int clone_flags[] = { CLONE_NEWCGROUP, CLONE_NEWIPC, CLONE_NEWNET, CLONE_NEWNS, CLONE_NEWPID, CLONE_NEWUSER, CLONE_NEWUTS };
 			for (size_t i = 0; i < sizeof(clone_flags) / sizeof(clone_flags[0]); i++) {
 				// For s390, they use arg1, not arg0.
-				if (seccomp_arch_native() == SCMP_ARCH_S390) {
+				if (seccomp_arch_native() == SCMP_ARCH_S390 || seccomp_arch_native() == SCMP_ARCH_S390X) {
 					seccomp_rule_add(ctx, SCMP_ACT_ERRNO(EPERM), SCMP_SYS(clone), 1, SCMP_CMP(1, SCMP_CMP_MASKED_EQ, clone_flags[i], clone_flags[i])) :<;
 				} else {
 					seccomp_rule_add(ctx, SCMP_ACT_ERRNO(EPERM), SCMP_SYS(clone), 1, SCMP_CMP(0, SCMP_CMP_MASKED_EQ, clone_flags[i], clone_flags[i])) :<;
@@ -1253,7 +1256,7 @@ static void ruri_setup_seccomp_blacklist(const struct RURI_CONTAINER *_Nonnull c
 		unsigned int clone_flags[] = { CLONE_NEWCGROUP, CLONE_NEWIPC, CLONE_NEWNET, CLONE_NEWNS, CLONE_NEWPID, CLONE_NEWUSER, CLONE_NEWUTS };
 		for (size_t i = 0; i < sizeof(clone_flags) / sizeof(clone_flags[0]); i++) {
 			// For s390, they use arg1, not arg0.
-			if (seccomp_arch_native() == SCMP_ARCH_S390) {
+			if (seccomp_arch_native() == SCMP_ARCH_S390 || seccomp_arch_native() == SCMP_ARCH_S390X) {
 				seccomp_rule_add(ctx, SCMP_ACT_ERRNO(EPERM), SCMP_SYS(clone), 1, SCMP_CMP(1, SCMP_CMP_MASKED_EQ, clone_flags[i], clone_flags[i])) :<;
 			} else {
 				seccomp_rule_add(ctx, SCMP_ACT_ERRNO(EPERM), SCMP_SYS(clone), 1, SCMP_CMP(0, SCMP_CMP_MASKED_EQ, clone_flags[i], clone_flags[i])) :<;
