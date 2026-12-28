@@ -1,3 +1,8 @@
+# v3.9.6:
+  * Fix a bug that when rootfs_source is set, unshare container will skip pivot_root().
+  * Fix a bug that rootless container didn't mount rootfs_source first.
+  * Fix a bug that rootfs_source will cause .rurienv be stored twice.
+  * Some other fix.
 # v3.9.5:
   * Add `--freeze`/`--thaw` subcommands to pause and resume a container via cgroup freezer (**NOTE**: needs cgroup freezer support, both cgroup v2 built-in freezer and v1 `/sys/fs/cgroup/freezer` or Android `/dev/freezer` are detected).
   * Add `--set-flag` for developers to enable feature flags.
